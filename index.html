@@ -1,0 +1,305 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Symptom Tracker</title> 
+    <style> 
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        } 
+ 
+        body { 
+            min-height: 100vh; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            background: linear-gradient(-45deg, #0f0f23, #1a0033, #2d004d, #4a0072, #7200a6, #b300ff, #ff00cc, #cc00ff); 
+            background-size: 800% 800%; 
+            animation: rainbowShift 15s ease infinite; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-start; 
+            gap: 30px; 
+        } 
+ 
+        @keyframes rainbowShift { 
+            0% { background-position: 0% 50%; } 
+            50% { background-position: 100% 50%; } 
+            100% { background-position: 0% 50%; } 
+        } 
+ 
+        .container { 
+            max-width: 600px; 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 20px; 
+        } 
+ 
+        .add-btn { 
+            position: fixed; 
+            top: 30px; 
+            right: 30px; 
+            width: 60px; 
+            height: 60px; 
+            border: none; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            font-size: 24px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); 
+            transition: all 0.3s ease; 
+            z-index: 1000; 
+        } 
+ 
+        .add-btn:hover { 
+            transform: scale(1.1); 
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6); 
+        } 
+ 
+        .symptoms-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            margin-top: 100px; 
+        } 
+ 
+        .symptom-item { 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            border-radius: 20px; 
+            padding: 20px; 
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); 
+            opacity: 0; 
+            transform: translateY(20px); 
+            animation: fadeInUp 0.5s ease forwards; 
+            position: relative; 
+            transition: all 0.3s ease; 
+        } 
+ 
+        .symptom-item.removing { 
+            animation: fadeOutDown 0.3s ease forwards; 
+        } 
+ 
+        @keyframes fadeInUp { 
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            } 
+        } 
+ 
+        @keyframes fadeOutDown { 
+            to { 
+                opacity: 0; 
+                transform: translateY(-20px); 
+            } 
+        } 
+ 
+        .symptom-input { 
+            width: 100%; 
+            min-height: 80px; 
+            background: rgba(255, 255, 255, 0.05); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            padding: 15px; 
+            color: white; 
+            font-size: 16px; 
+            font-family: inherit; 
+            resize: vertical; 
+            outline: none; 
+            transition: all 0.3s ease; 
+        } 
+ 
+        .symptom-input::placeholder { 
+            color: rgba(255, 255, 255, 0.6); 
+        } 
+ 
+        .symptom-input:focus { 
+            border-color: rgba(102, 126, 234, 0.8); 
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2); 
+        } 
+ 
+        .delete-btn { 
+            position: absolute; 
+            top: 15px; 
+            right: 15px; 
+            width: 35px; 
+            height: 35px; 
+            border: none; 
+            border-radius: 50%; 
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52); 
+            color: white; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4); 
+            transition: all 0.3s ease; 
+        } 
+ 
+        .delete-btn:hover { 
+            transform: scale(1.1); 
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6); 
+        } 
+ 
+        .copy-btn { 
+            position: fixed; 
+            bottom: 30px; 
+            right: 30px; 
+            padding: 15px 30px; 
+            border: none; 
+            border-radius: 50px; 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+            color: white; 
+            font-size: 16px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4); 
+            transition: all 0.3s ease; 
+            z-index: 1000; 
+        } 
+ 
+        .copy-btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.6); 
+        } 
+ 
+        .copy-success { 
+            position: fixed; 
+            bottom: 100px; 
+            right: 30px; 
+            background: rgba(46, 204, 113, 0.9); 
+            color: white; 
+            padding: 12px 24px; 
+            border-radius: 25px; 
+            font-size: 14px; 
+            font-weight: 500; 
+            opacity: 0; 
+            transform: translateX(100px); 
+            transition: all 0.3s ease; 
+            z-index: 1001; 
+        } 
+ 
+        .copy-success.show { 
+            opacity: 1; 
+            transform: translateX(0); 
+        } 
+ 
+        @media (max-width: 768px) { 
+            body { 
+                padding: 15px; 
+            } 
+             
+            .add-btn, .copy-btn { 
+                width: 50px; 
+                height: 50px; 
+                font-size: 20px; 
+            } 
+             
+            .copy-btn { 
+                padding: 12px 20px; 
+                font-size: 14px; 
+            } 
+             
+            .symptom-item { 
+                padding: 15px; 
+            } 
+        } 
+    </style> 
+</head> 
+<body> 
+    <div class="container"> 
+        <div class="symptoms-container" id="symptomsContainer"> 
+            <!-- Dynamic textareas will be added here --> 
+        </div> 
+    </div> 
+ 
+    <button class="add-btn" id="addBtn">+</button> 
+    <button class="copy-btn" id="copyBtn">Copy Symptoms</button> 
+    <div class="copy-success" id="copySuccess">Copied! 📋</div> 
+ 
+    <script> 
+        const symptomsContainer = document.getElementById('symptomsContainer'); 
+        const addBtn = document.getElementById('addBtn'); 
+        const copyBtn = document.getElementById('copyBtn'); 
+        const copySuccess = document.getElementById('copySuccess'); 
+ 
+        let symptomCount = 0; 
+ 
+        // Add initial textarea 
+        function addSymptomTextarea() { 
+            symptomCount++; 
+            const symptomItem = document.createElement('div'); 
+            symptomItem.className = 'symptom-item'; 
+            symptomItem.id = `symptom-${symptomCount}`; 
+             
+            symptomItem.innerHTML = ` 
+                <textarea class="symptom-input" placeholder="Enter symptom ${symptomCount}... (e.g., headache, nausea, fatigue)"></textarea> 
+                <button class="delete-btn" onclick="deleteSymptom(${symptomCount})">&times;</button> 
+            `; 
+             
+            symptomsContainer.appendChild(symptomItem); 
+             
+            // Trigger animation 
+            setTimeout(() => { 
+                symptomItem.style.animationDelay = '0s'; 
+            }, 10); 
+        } 
+ 
+        // Delete specific symptom textarea 
+        function deleteSymptom(id) { 
+            const symptomItem = document.getElementById(`symptom-${id}`); 
+            if (symptomItem) { 
+                symptomItem.classList.add('removing'); 
+                setTimeout(() => { 
+                    symptomItem.remove(); 
+                }, 300); 
+            } 
+        } 
+ 
+        // Copy all symptoms to clipboard 
+        function copySymptoms() { 
+            const textareas = symptomsContainer.querySelectorAll('.symptom-input'); 
+            const symptoms = Array.from(textareas) 
+                .map(textarea => textarea.value.trim()) 
+                .filter(text => text.length > 0); 
+             
+            if (symptoms.length === 0) { 
+                showCopyFeedback('No symptoms to copy!'); 
+                return; 
+            } 
+             
+            const output = symptoms.join(' // '); 
+             
+            navigator.clipboard.writeText(output).then(() => { 
+                showCopyFeedback('Copied successfully! 📋'); 
+            }).catch(err => { 
+                console.error('Failed to copy: ', err); 
+                showCopyFeedback('Copy failed!'); 
+            }); 
+        } 
+ 
+        function showCopyFeedback(message) { 
+            copySuccess.textContent = message; 
+            copySuccess.classList.add('show'); 
+             
+            setTimeout(() => { 
+                copySuccess.classList.remove('show'); 
+            }, 2000); 
+        } 
+ 
+        // Event listeners 
+        addBtn.addEventListener('click', addSymptomTextarea); 
+        copyBtn.addEventListener('click', copySymptoms); 
+ 
+        // Add first textarea on load 
+        addSymptomTextarea(); 
+    </script> 
+</body> 
+</html> 
+
